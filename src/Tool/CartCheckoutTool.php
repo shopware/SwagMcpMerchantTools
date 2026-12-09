@@ -3,6 +3,7 @@
 namespace Swag\McpMerchantTools\Tool;
 
 use Mcp\Capability\Attribute\McpTool;
+use Mcp\Schema\ToolAnnotations;
 use Shopware\Core\Checkout\Cart\SalesChannel\CartService;
 use Shopware\Core\Framework\DataAbstractionLayer\DefinitionInstanceRegistry;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
@@ -21,7 +22,7 @@ use Swag\McpMerchantTools\Tool\Concern\RequiresPrivileges;
 /**
  * @experimental stableVersion:v6.8.0 feature:MCP_SERVER
  */
-#[McpTool(name: 'merchant-cart-checkout', title: 'Cart Checkout', description: 'Turns a cart into a real order — place the order, complete the purchase, convert cart to order. If you already have a cart token, call this directly; do not re-create the cart. Requires that token plus salesChannelId and a customerId (registered customer). Payment and shipping methods are optional: omit them for the channel defaults, and if you don\'t already know the method IDs, merchant-checkout-methods will tell you. Defaults to dryRun=true for order preview.')]
+#[McpTool(name: 'merchant-cart-checkout', title: 'Cart Checkout', description: 'Turns a cart into a real order — place the order, complete the purchase, convert cart to order. If you already have a cart token, call this directly; do not re-create the cart. Requires that token plus salesChannelId and a customerId (registered customer). Payment and shipping methods are optional: omit them for the channel defaults, and if you don\'t already know the method IDs, merchant-checkout-methods will tell you. Defaults to dryRun=true for order preview.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false))]
 #[McpToolDependsOn('merchant-cart-manage')]
 #[McpToolGroup('merchant-sales')]
 #[McpToolRequires('sales_channel:read')]

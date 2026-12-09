@@ -3,6 +3,7 @@
 namespace Swag\McpMerchantTools\Tool;
 
 use Mcp\Capability\Attribute\McpTool;
+use Mcp\Schema\ToolAnnotations;
 use Shopware\Core\Checkout\Customer\CustomerEntity;
 use Shopware\Core\Framework\DataAbstractionLayer\DefinitionInstanceRegistry;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
@@ -18,7 +19,7 @@ use Swag\McpMerchantTools\Tool\Concern\RequiresPrivileges;
 /**
  * @experimental stableVersion:v6.8.0 feature:MCP_SERVER
  */
-#[McpTool(name: 'merchant-customer-lookup', title: 'Customer Lookup', description: 'Pull up one customer account by email, customer number, or UUID — profile plus order history and lifetime order total. Provide at least one identifier. Single customer only: shopware-entity-search handles requests that span more than one customer. Returns {success, data: {id, email, customerNumber, firstName, lastName, group, orderCount, orderTotalAmount, recentOrders: [...]}}.')]
+#[McpTool(name: 'merchant-customer-lookup', title: 'Customer Lookup', description: 'Pull up one customer account by email, customer number, or UUID — profile plus order history and lifetime order total. Provide at least one identifier. Single customer only: shopware-entity-search handles requests that span more than one customer. Returns {success, data: {id, email, customerNumber, firstName, lastName, group, orderCount, orderTotalAmount, recentOrders: [...]}}.', annotations: new ToolAnnotations(readOnlyHint: true, openWorldHint: false))]
 #[McpToolGroup('merchant-analytics')]
 #[McpToolRequires('customer:read')]
 class CustomerLookupTool extends McpToolResponse

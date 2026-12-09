@@ -50,6 +50,9 @@ The bootstrap class (`SwagMcpMerchantTools.php`) guards `build()` with `Feature:
 - Make rarely-supplied parameters optional in the PHP signature (`string $salesChannelId = ''`) and validate inside the method. Required-but-missing parameters cause some agents (notably GPT-4o) to refuse the tool call entirely instead of asking the user for the value. `StorefrontSearchTool` follows this pattern: `salesChannelId` defaults to `''` and the tool returns an actionable error if empty
 - Declare tool prerequisites with `#[McpToolDependsOn('merchant-tool-name')]` when one tool only works after another has been called (e.g., `merchant-cart-checkout` depends on `merchant-cart-manage`)
 - Declare required ACL privileges with `#[McpToolRequires('entity:operation')]` (repeatable) — this is informational only and helps operators configure roles correctly. Still call `$this->requirePrivilege($context, ...)` inside `__invoke()` for actual runtime enforcement. See `src/Core/Framework/Mcp/Tool/AGENTS.md` for both static and dynamic forms
+- Declare the tool annotations with `annotations: new ToolAnnotations(...)` on `#[McpTool]`, following "Tool annotations" in `src/Core/Framework/Mcp/Tool/AGENTS.md` of shopware/shopware.
+  Clients ask the user before every call of a tool without `readOnlyHint: true`, so a tool that changes nothing sets it.
+  A tool that changes session state, such as `merchant-cart-manage`, sets `readOnlyHint: false` explicitly even when it only declares read privileges.
 
 ## Description quality
 

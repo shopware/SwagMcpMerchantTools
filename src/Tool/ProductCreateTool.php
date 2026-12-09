@@ -3,6 +3,7 @@
 namespace Swag\McpMerchantTools\Tool;
 
 use Mcp\Capability\Attribute\McpTool;
+use Mcp\Schema\ToolAnnotations;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\DefinitionInstanceRegistry;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
@@ -19,7 +20,7 @@ use Swag\McpMerchantTools\Tool\Concern\RequiresPrivileges;
 /**
  * @experimental stableVersion:v6.8.0 feature:MCP_SERVER
  */
-#[McpTool(name: 'merchant-product-create', title: 'Product Create', description: 'The right tool for adding a brand-new product, article, or item to the catalog. Give it plain values (name, product number, price, tax rate) — it resolves tax rate to tax ID, currency ISO code to currency ID, exact category names to category IDs, and builds the nested price structure. New products only; for a product that is already in the catalog, shopware-entity-upsert is the raw fallback. Defaults to dryRun=true. Returns the generated payload in dryRun mode, or the created product ID on commit.')]
+#[McpTool(name: 'merchant-product-create', title: 'Product Create', description: 'The right tool for adding a brand-new product, article, or item to the catalog. Give it plain values (name, product number, price, tax rate) — it resolves tax rate to tax ID, currency ISO code to currency ID, exact category names to category IDs, and builds the nested price structure. New products only; for a product that is already in the catalog, shopware-entity-upsert is the raw fallback. Defaults to dryRun=true. Returns the generated payload in dryRun mode, or the created product ID on commit.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false))]
 #[McpToolGroup('merchant-catalog')]
 #[McpToolRequires('product:create')]
 #[McpToolRequires('product:read')]
