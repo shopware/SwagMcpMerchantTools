@@ -3,6 +3,7 @@
 namespace Swag\McpMerchantTools\Tool;
 
 use Mcp\Capability\Attribute\McpTool;
+use Mcp\Schema\ToolAnnotations;
 use Shopware\Core\Checkout\Cart\Cart;
 use Shopware\Core\Checkout\Cart\LineItem\LineItem;
 use Shopware\Core\Checkout\Cart\SalesChannel\CartService;
@@ -14,18 +15,16 @@ use Shopware\Core\Framework\Mcp\Tool\McpToolResponse;
 use Shopware\Core\Framework\Util\Random;
 use Shopware\Core\System\SalesChannel\Context\SalesChannelContextServiceInterface;
 use Shopware\Core\System\SalesChannel\Context\SalesChannelContextServiceParameters;
-use Swag\McpMerchantTools\Tool\Concern\RequiresPrivileges;
 
 /**
  * @experimental stableVersion:v6.8.0 feature:MCP_SERVER
  */
-#[McpTool(name: 'merchant-cart-manage', title: 'Cart Manage', description: 'Manage a storefront shopping cart. Actions: "create" (new cart, returns token), "add" (add product by productId), "remove" (remove by lineItemId), "update" (change quantity by lineItemId), "get" (view current cart). Requires salesChannelId (see shopware://sales-channels resource). All actions except "create" require the token returned by "create". Optionally pass customerId for customer-specific pricing. Edits line items only — it never places or converts the cart into an order; merchant-cart-checkout does that.')]
+#[McpTool(name: 'merchant-cart-manage', title: 'Cart Manage', description: 'Manage a storefront shopping cart. Actions: "create" (new cart, returns token), "add" (add product by productId), "remove" (remove by lineItemId), "update" (change quantity by lineItemId), "get" (view current cart). Requires salesChannelId (see shopware://sales-channels resource). All actions except "create" require the token returned by "create". Optionally pass customerId for customer-specific pricing. Edits line items only — it never places or converts the cart into an order; merchant-cart-checkout does that.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false))]
 #[McpToolGroup('merchant-sales')]
 #[McpToolRequires('sales_channel:read')]
+#[McpToolRequires('product:read')]
 class CartManageTool extends McpToolResponse
 {
-    use RequiresPrivileges;
-
     /**
      * @internal
      */
@@ -47,7 +46,16 @@ class CartManageTool extends McpToolResponse
     ): McpToolResult {
         $context = $this->contextProvider->getContext();
 
-        if ($error = $this->requirePrivilegeResult($context, 'sales_channel:read')) {
+        // #[McpToolRequires] only tells operators which privileges to grant; core does not enforce it at runtime.
+        // The cart itself has no ACL privilege: it is not a DAL entity and is only reachable by its token.
+        // So the tool declares the privileges it can and enforces them here.
+        if ($error = $this->requirePrivilegeResult($context, 'sales_channel:read', 'product:read')) {
+            return $error;
+        }
+
+        // customer:read is only needed when customerId is passed.
+        // It is not declared because a conditional #[McpToolRequires(whenArgument: ...)] does not exist in shopware/core.
+        if ($customerId !== null && $customerId !== '' && $error = $this->requirePrivilegeResult($context, 'customer:read')) {
             return $error;
         }
 

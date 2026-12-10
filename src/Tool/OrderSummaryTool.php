@@ -3,6 +3,7 @@
 namespace Swag\McpMerchantTools\Tool;
 
 use Mcp\Capability\Attribute\McpTool;
+use Mcp\Schema\ToolAnnotations;
 use Shopware\Core\Checkout\Order\Aggregate\OrderDelivery\OrderDeliveryEntity;
 use Shopware\Core\Checkout\Order\Aggregate\OrderLineItem\OrderLineItemEntity;
 use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionEntity;
@@ -15,18 +16,15 @@ use Shopware\Core\Framework\Mcp\Attribute\McpToolRequires;
 use Shopware\Core\Framework\Mcp\Context\McpContextProvider;
 use Shopware\Core\Framework\Mcp\Result\McpToolResult;
 use Shopware\Core\Framework\Mcp\Tool\McpToolResponse;
-use Swag\McpMerchantTools\Tool\Concern\RequiresPrivileges;
 
 /**
  * @experimental stableVersion:v6.8.0 feature:MCP_SERVER
  */
-#[McpTool(name: 'merchant-order-summary', title: 'Order Summary', description: 'The right tool when the user names ONE order and wants everything about it — customer, line items, payment status, delivery status. Provide either orderNumber (e.g. "10001") or orderId (UUID). Single order only: shopware-entity-search handles multi-order queries. Read-only: it never alters the order; shopware-order-state does that. Returns {success, data: {id, orderNumber, status, amountTotal, customer, lineItems, transactions, deliveries}}.')]
+#[McpTool(name: 'merchant-order-summary', title: 'Order Summary', description: 'The right tool when the user names ONE order and wants everything about it — customer, line items, payment status, delivery status. Provide either orderNumber (e.g. "10001") or orderId (UUID). Single order only: shopware-entity-search handles multi-order queries. Read-only: it never alters the order; shopware-order-state does that. Returns {success, data: {id, orderNumber, status, amountTotal, customer, lineItems, transactions, deliveries}}.', annotations: new ToolAnnotations(readOnlyHint: true, openWorldHint: false))]
 #[McpToolGroup('merchant-analytics')]
 #[McpToolRequires('order:read')]
 class OrderSummaryTool extends McpToolResponse
 {
-    use RequiresPrivileges;
-
     /**
      * @internal
      */

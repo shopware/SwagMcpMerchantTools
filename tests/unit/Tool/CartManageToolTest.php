@@ -229,6 +229,44 @@ class CartManageToolTest extends TestCase
         static::assertSame(McpToolError::MISSING_PRIVILEGE, $output->error->code);
     }
 
+    public function testDeniesAccessWithoutProductReadPrivilege(): void
+    {
+        $output = ($this->createToolWithPermissions(['sales_channel:read']))(
+            salesChannelId: Uuid::randomHex(),
+            action: 'create',
+        );
+
+        static::assertTrue($output->isError());
+        static::assertNotNull($output->error);
+        static::assertSame(McpToolError::MISSING_PRIVILEGE, $output->error->code);
+        static::assertStringContainsString('product:read', $output->error->message);
+    }
+
+    public function testDeniesCustomerCartWithoutCustomerReadPrivilege(): void
+    {
+        $output = ($this->createToolWithPermissions(['sales_channel:read', 'product:read']))(
+            salesChannelId: Uuid::randomHex(),
+            action: 'create',
+            customerId: Uuid::randomHex(),
+        );
+
+        static::assertTrue($output->isError());
+        static::assertNotNull($output->error);
+        static::assertSame(McpToolError::MISSING_PRIVILEGE, $output->error->code);
+        static::assertStringContainsString('customer:read', $output->error->message);
+    }
+
+    public function testCreatesGuestCartWithoutCustomerReadPrivilege(): void
+    {
+        $output = ($this->createToolWithPermissions(['sales_channel:read', 'product:read']))(
+            salesChannelId: Uuid::randomHex(),
+            action: 'create',
+        );
+
+        static::assertFalse($output->isError());
+        static::assertIsString($output->data['token']);
+    }
+
     public function testMissingLineItemIdForRemoveReturnsError(): void
     {
         $tool = $this->createTool();
@@ -272,6 +310,23 @@ class CartManageToolTest extends TestCase
         $contextProvider->method('getContext')->willReturn(Context::createDefaultContext());
 
         return new CartManageTool($this->contextService, $this->cartService, $contextProvider);
+    }
+
+    /**
+     * @param list<string> $permissions
+     */
+    private function createToolWithPermissions(array $permissions): CartManageTool
+    {
+        $source = new AdminApiSource(null, null);
+        $source->setPermissions($permissions);
+
+        $contextProvider = static::createStub(McpContextProvider::class);
+        $contextProvider->method('getContext')->willReturn(new Context($source, [], Defaults::CURRENCY, [Defaults::LANGUAGE_SYSTEM]));
+
+        $contextService = static::createStub(SalesChannelContextServiceInterface::class);
+        $contextService->method('get')->willReturn(static::createStub(SalesChannelContext::class));
+
+        return new CartManageTool($contextService, static::createStub(CartService::class), $contextProvider);
     }
 
     /**
