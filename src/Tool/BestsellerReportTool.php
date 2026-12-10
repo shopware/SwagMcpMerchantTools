@@ -21,19 +21,16 @@ use Shopware\Core\Framework\Mcp\Attribute\McpToolRequires;
 use Shopware\Core\Framework\Mcp\Context\McpContextProvider;
 use Shopware\Core\Framework\Mcp\Result\McpToolResult;
 use Shopware\Core\Framework\Mcp\Tool\McpToolResponse;
-use Swag\McpMerchantTools\Tool\Concern\RequiresPrivileges;
 
 /**
  * @experimental stableVersion:v6.8.0 feature:MCP_SERVER
  */
 #[McpTool(name: 'merchant-bestseller-report', title: 'Bestseller Report', description: 'Ranks individual products by units sold in a date range — best sellers, top performers, which products shifted the most units. Excludes cancelled orders. Provide ISO 8601 dates (e.g. "2025-01-01"). Per-product ranking only, not shop-wide money totals over time — merchant-revenue-report does that. Returns {success, data: {period, bestsellers: [{productId, productNumber, name, totalQuantity, orderCount, totalRevenue}]}}.', annotations: new ToolAnnotations(readOnlyHint: true, openWorldHint: false))]
-#[McpToolGroup('merchant-analytics')]
+#[McpToolGroup('merchant-analytics', description: 'Sales reports and lookups: revenue over a date range, best-selling products, one customer with their order history, or everything about one order.')]
 #[McpToolRequires('order:read')]
 #[McpToolRequires('product:read')]
 class BestsellerReportTool extends McpToolResponse
 {
-    use RequiresPrivileges;
-
     /**
      * @internal
      */

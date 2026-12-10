@@ -22,7 +22,6 @@ use Shopware\Core\Framework\Uuid\Uuid;
 use Shopware\Core\System\SalesChannel\Context\SalesChannelContextServiceInterface;
 use Shopware\Core\System\SalesChannel\Context\SalesChannelContextServiceParameters;
 use Shopware\Core\System\SalesChannel\Entity\SalesChannelRepository;
-use Swag\McpMerchantTools\Tool\Concern\RequiresPrivileges;
 
 /**
  * @experimental stableVersion:v6.8.0 feature:MCP_SERVER
@@ -36,8 +35,6 @@ use Swag\McpMerchantTools\Tool\Concern\RequiresPrivileges;
 class StorefrontSearchTool extends McpToolResponse
 {
     use McpEntityIncludes;
-
-    use RequiresPrivileges;
 
     /**
      * @internal

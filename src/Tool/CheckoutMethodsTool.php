@@ -17,7 +17,6 @@ use Shopware\Core\Framework\Mcp\Tool\McpToolResponse;
 use Shopware\Core\Framework\Util\Random;
 use Shopware\Core\System\SalesChannel\Context\SalesChannelContextServiceInterface;
 use Shopware\Core\System\SalesChannel\Context\SalesChannelContextServiceParameters;
-use Swag\McpMerchantTools\Tool\Concern\RequiresPrivileges;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
@@ -28,8 +27,6 @@ use Symfony\Component\HttpFoundation\Request;
 #[McpToolRequires('sales_channel:read')]
 class CheckoutMethodsTool extends McpToolResponse
 {
-    use RequiresPrivileges;
-
     /**
      * @internal
      */

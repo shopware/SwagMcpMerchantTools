@@ -14,7 +14,6 @@ use Shopware\Core\Framework\Mcp\Attribute\McpToolRequires;
 use Shopware\Core\Framework\Mcp\Context\McpContextProvider;
 use Shopware\Core\Framework\Mcp\Result\McpToolResult;
 use Shopware\Core\Framework\Mcp\Tool\McpToolResponse;
-use Swag\McpMerchantTools\Tool\Concern\RequiresPrivileges;
 
 /**
  * @experimental stableVersion:v6.8.0 feature:MCP_SERVER
@@ -24,8 +23,6 @@ use Swag\McpMerchantTools\Tool\Concern\RequiresPrivileges;
 #[McpToolRequires('customer:read')]
 class CustomerLookupTool extends McpToolResponse
 {
-    use RequiresPrivileges;
-
     /**
      * @internal
      */

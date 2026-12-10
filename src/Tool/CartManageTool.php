@@ -15,7 +15,6 @@ use Shopware\Core\Framework\Mcp\Tool\McpToolResponse;
 use Shopware\Core\Framework\Util\Random;
 use Shopware\Core\System\SalesChannel\Context\SalesChannelContextServiceInterface;
 use Shopware\Core\System\SalesChannel\Context\SalesChannelContextServiceParameters;
-use Swag\McpMerchantTools\Tool\Concern\RequiresPrivileges;
 
 /**
  * @experimental stableVersion:v6.8.0 feature:MCP_SERVER
@@ -26,8 +25,6 @@ use Swag\McpMerchantTools\Tool\Concern\RequiresPrivileges;
 #[McpToolRequires('product:read')]
 class CartManageTool extends McpToolResponse
 {
-    use RequiresPrivileges;
-
     /**
      * @internal
      */
@@ -57,7 +54,7 @@ class CartManageTool extends McpToolResponse
         }
 
         // customer:read is only needed when customerId is passed.
-        // It is not declared because a conditional #[McpToolRequires(whenArgument: ...)] does not exist in shopware/core 6.7.16.
+        // It is not declared because a conditional #[McpToolRequires(whenArgument: ...)] does not exist in shopware/core.
         if ($customerId !== null && $customerId !== '' && $error = $this->requirePrivilegeResult($context, 'customer:read')) {
             return $error;
         }
