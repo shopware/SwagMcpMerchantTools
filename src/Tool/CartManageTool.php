@@ -49,11 +49,15 @@ class CartManageTool extends McpToolResponse
     ): McpToolResult {
         $context = $this->contextProvider->getContext();
 
+        // #[McpToolRequires] only tells operators which privileges to grant; core does not enforce it at runtime.
+        // The cart itself has no ACL privilege: it is not a DAL entity and is only reachable by its token.
+        // So the tool declares the privileges it can and enforces them here.
         if ($error = $this->requirePrivilegeResult($context, 'sales_channel:read', 'product:read')) {
             return $error;
         }
 
-        // Not declared with #[McpToolRequires(whenArgument: ...)], which shopware/core 6.7.16 cannot read yet.
+        // customer:read is only needed when customerId is passed.
+        // It is not declared because a conditional #[McpToolRequires(whenArgument: ...)] does not exist in shopware/core 6.7.16.
         if ($customerId !== null && $customerId !== '' && $error = $this->requirePrivilegeResult($context, 'customer:read')) {
             return $error;
         }
